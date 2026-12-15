@@ -98,27 +98,27 @@ class FloatingCompassService : Service() {
             setBackgroundColor(0xCC0F172A.toInt())
             textSize = 11f
             setPadding(12, 6, 12, 6)
-            setOnTouchListener { _, motionEvent ->
-                if (isPositionLocked) return@setOnTouchListener false
-                when (motionEvent.action) {
+            setOnTouchListener(View.OnTouchListener { _, event ->
+                if (isPositionLocked) return@OnTouchListener false
+                when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        dragStartX = motionEvent.rawX.roundToInt()
-                        dragStartY = motionEvent.rawY.roundToInt()
+                        dragStartX = event.rawX.roundToInt()
+                        dragStartY = event.rawY.roundToInt()
                         winStartX = layoutParams.x
                         winStartY = layoutParams.y
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        val dx = motionEvent.rawX.roundToInt() - dragStartX
-                        val dy = motionEvent.rawY.roundToInt() - dragStartY
-                        layoutParams.x = (winStartX - dx).coerceAtLeast(0)
-                        layoutParams.y = (winStartY + dy).coerceAtLeast(0)
+                        val moveDx = event.rawX.roundToInt() - dragStartX
+                        val moveDy = event.rawY.roundToInt() - dragStartY
+                        layoutParams.x = (winStartX - moveDx).coerceAtLeast(0)
+                        layoutParams.y = (winStartY + moveDy).coerceAtLeast(0)
                         windowManager.updateViewLayout(overlayLayout, layoutParams)
                         true
                     }
                     else -> false
                 }
-            }
+            })
         }
 
         lockBtn = makeMiniBtn("🔒 ล็อก", 0xCC475569.toInt()) {
@@ -166,21 +166,21 @@ class FloatingCompassService : Service() {
 
         crosshairView = CrosshairView(this).apply {
             layoutParams = LinearLayout.LayoutParams(compassSizePx, compassSizePx)
-            setOnTouchListener { _, motionEvent ->
-                val maxW = crosshairView.width.toFloat().coerceAtLeast(1f)
-                val maxH = crosshairView.height.toFloat().coerceAtLeast(1f)
-                val clampedX = motionEvent.x.coerceIn(0f, maxW)
-                val clampedY = motionEvent.y.coerceIn(0f, maxH)
-                when (motionEvent.action) {
+            setOnTouchListener(View.OnTouchListener { v, event ->
+                val maxW = v.width.toFloat().coerceAtLeast(1f)
+                val maxH = v.height.toFloat().coerceAtLeast(1f)
+                val touchX = event.x.coerceIn(0f, maxW)
+                val touchY = event.y.coerceIn(0f, maxH)
+                when (event.action) {
                     MotionEvent.ACTION_DOWN,
                     MotionEvent.ACTION_MOVE,
                     MotionEvent.ACTION_UP -> {
-                        updateAngleFromPoint(clampedX, clampedY)
+                        updateAngleFromPoint(touchX, touchY)
                         true
                     }
                     else -> false
                 }
-            }
+            })
         }
         bodyContainer.addView(crosshairView)
 

@@ -98,19 +98,19 @@ class FloatingCompassService : Service() {
             setBackgroundColor(0xCC0F172A.toInt())
             textSize = 11f
             setPadding(12, 6, 12, 6)
-            setOnTouchListener { _, event ->
+            setOnTouchListener { _, motionEvent ->
                 if (isPositionLocked) return@setOnTouchListener false
-                when (event.action) {
+                when (motionEvent.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        dragStartX = event.rawX.roundToInt()
-                        dragStartY = event.rawY.roundToInt()
+                        dragStartX = motionEvent.rawX.roundToInt()
+                        dragStartY = motionEvent.rawY.roundToInt()
                         winStartX = layoutParams.x
                         winStartY = layoutParams.y
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        val dx = event.rawX.roundToInt() - dragStartX
-                        val dy = event.rawY.roundToInt() - dragStartY
+                        val dx = motionEvent.rawX.roundToInt() - dragStartX
+                        val dy = motionEvent.rawY.roundToInt() - dragStartY
                         layoutParams.x = (winStartX - dx).coerceAtLeast(0)
                         layoutParams.y = (winStartY + dy).coerceAtLeast(0)
                         windowManager.updateViewLayout(overlayLayout, layoutParams)
@@ -164,13 +164,17 @@ class FloatingCompassService : Service() {
             gravity = Gravity.CENTER_HORIZONTAL
         }
 
-crosshairView = CrosshairView(this).apply {
+        crosshairView = CrosshairView(this).apply {
             layoutParams = LinearLayout.LayoutParams(compassSizePx, compassSizePx)
-            setOnTouchListener { view, event ->
-                val clampedX = event.x.coerceIn(0f, view.width.toFloat())
-                val clampedY = event.y.coerceIn(0f, view.height.toFloat())
-                when (event.action) {
-                    MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> {
+            setOnTouchListener { _, motionEvent ->
+                val maxW = crosshairView.width.toFloat().coerceAtLeast(1f)
+                val maxH = crosshairView.height.toFloat().coerceAtLeast(1f)
+                val clampedX = motionEvent.x.coerceIn(0f, maxW)
+                val clampedY = motionEvent.y.coerceIn(0f, maxH)
+                when (motionEvent.action) {
+                    MotionEvent.ACTION_DOWN,
+                    MotionEvent.ACTION_MOVE,
+                    MotionEvent.ACTION_UP -> {
                         updateAngleFromPoint(clampedX, clampedY)
                         true
                     }

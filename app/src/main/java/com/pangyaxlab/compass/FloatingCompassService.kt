@@ -164,11 +164,11 @@ class FloatingCompassService : Service() {
             gravity = Gravity.CENTER_HORIZONTAL
         }
 
-        crosshairView = CrosshairView(this).apply {
+crosshairView = CrosshairView(this).apply {
             layoutParams = LinearLayout.LayoutParams(compassSizePx, compassSizePx)
-            setOnTouchListener { v, event ->
-                val clampedX = event.x.coerceIn(0f, v.width.toFloat())
-                val clampedY = event.y.coerceIn(0f, v.height.toFloat())
+            setOnTouchListener { view, event ->
+                val clampedX = event.x.coerceIn(0f, view.width.toFloat())
+                val clampedY = event.y.coerceIn(0f, view.height.toFloat())
                 when (event.action) {
                     MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> {
                         updateAngleFromPoint(clampedX, clampedY)
